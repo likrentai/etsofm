@@ -1,0 +1,15 @@
+# etsofm: ETS Open Financial Model - Python environment
+ipykernel
+numpy
+pandas
+pyarrow
+matplotlib
+jinja2
+scipy
+holidays
+statsmodels
+lightgbm
+torch
+chronos-forecasting
+fonttools
+brotli
