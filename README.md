@@ -45,6 +45,19 @@ Every assumption is listed in the feasibility study with its low, central and hi
 
 SARIMAX, a statistical model, won the test by the rule fixed before the run. LightGBM and the LSTM were practically level with it. The paths to 2040 rest on growth assumptions, not on machine learning.
 
+**Python libraries**
+
+| Library | Used for |
+|---|---|
+| statsmodels | SARIMAX forecasts, and the regressions on holidays and timetables |
+| LightGBM | Gradient boosting forecasts, learned from all lines together |
+| PyTorch | The LSTM neural network |
+| chronos-forecasting | Chronos-2, a pretrained forecasting model from Amazon |
+| SciPy | The estimate of the people without a seat (censored regression) |
+| holidays | Public holidays of Malaysia and Singapore |
+| pandas, NumPy, PyArrow | Ridership tables, and the cost and fare model itself |
+| Matplotlib | Charts |
+
 To run the notebooks: create a Python 3 virtual environment, `pip install -r requirements.txt`, and run them in order. Notebooks 00 to 03 need the yearly ETS ridership files (`ets_2020` to `ets_2026`) from [data.gov.my](https://data.gov.my/data-catalogue/ridership_od_ets) in `data/raw`, which are not in this repository. Notebook 02 downloads the Chronos-2 model, and notebook 07 downloads about 50 MB of map data. The tables in `data` are enough to run notebooks 04 to 06, 08 and 09.
 
 To open the interactive page on your own computer, run `python -m http.server 8000` inside `docs` and go to http://localhost:8000. It uses three.js (docs/lib) and needs WebGL.
