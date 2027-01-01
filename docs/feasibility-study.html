@@ -376,14 +376,23 @@ ul.refs { font-size: 0.92em; }
 </section>
 
 <section>
+  <h2>Where this could be useful</h2>
+  <ul class="plain">
+    <li><b>Teaching transport economics:</b> how demand, trains, costs and fares depend on each other.</li>
+    <li><b>Talking about fares:</b> what a fare freeze costs, and who pays for it later.</li>
+    <li><b>Reading a contract:</b> why the loan and the right to hand back trains can matter more than the price.</li>
+  </ul>
+</section>
+
+<section>
   <h2>The data</h2>
   <div class="table-wrap"><table class="list">
     <tr><th>What</th><th>Source</th><th>Used for</th></tr>
     <tr><td>Hourly ETS trips between stations, October 2020 to December 2026</td><td><a href="https://data.gov.my/data-catalogue/ridership_od_ets">data.gov.my</a>, KTMB, CC BY 4.0</td><td>Forecasts, demand</td></tr>
-    <tr><td>Train contracts</td><td>Company, ministry and press reports linked above</td><td>Price of a train</td></tr>
+    <tr><td>Train contracts</td><td>Reports linked above</td><td>Price of a train</td></tr>
     <tr><td>Exchange rates, 31 December 2026</td><td>Bank Negara Malaysia</td><td>Price of a train</td></tr>
-    <tr><td>Maintenance costs of KTMB</td><td>Ministry of Transport, reported in March 2024</td><td>Maintenance, track</td></tr>
-    <tr><td>Railway line and coast</td><td>Natural Earth</td><td>Map on the interactive page</td></tr>
+    <tr><td>Maintenance costs of KTMB</td><td>Ministry of Transport, March 2024</td><td>Maintenance, track</td></tr>
+    <tr><td>Railway line and coast</td><td>Natural Earth</td><td>Small map</td></tr>
   </table></div>
 </section>
 
@@ -405,12 +414,19 @@ ul.refs { font-size: 0.92em; }
 </section>
 
 <section>
-  <h2>Where this could be useful</h2>
-  <ul class="plain">
-    <li><b>Teaching transport economics:</b> how demand, trains, costs and fares depend on each other.</li>
-    <li><b>Talking about fares:</b> what a fare freeze costs, and who pays for it later.</li>
-    <li><b>Reading a contract:</b> why the loan and the right to hand back trains can matter more than the price.</li>
-  </ul>
+  <h2>Python libraries</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>Library</th><th>Used for</th></tr>
+    <tr><td>statsmodels</td><td>SARIMAX forecasts, and the regressions on holidays and timetables</td></tr>
+    <tr><td>LightGBM</td><td>Gradient boosting forecasts, learned from all lines together</td></tr>
+    <tr><td>PyTorch</td><td>The LSTM neural network</td></tr>
+    <tr><td>chronos-forecasting</td><td>Chronos-2, a pretrained forecasting model from Amazon</td></tr>
+    <tr><td>SciPy</td><td>The estimate of the people without a seat (censored regression)</td></tr>
+    <tr><td>holidays</td><td>Public holidays of Malaysia and Singapore</td></tr>
+    <tr><td>pandas, NumPy, PyArrow</td><td>Ridership tables, and the cost and fare model itself</td></tr>
+    <tr><td>Matplotlib</td><td>Charts</td></tr>
+  </table></div>
+  <p>The cost and fare model is written in plain Python with pandas and NumPy, without a ready-made finance library. The interactive page uses three.js, a JavaScript library.</p>
 </section>
 
 <section>
