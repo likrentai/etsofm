@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two trains, one track</title>
+<meta name="description" content="An open financial model for KL to JB train fares, with demand forecasts from statistical and machine learning models.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:600;src:url(fonts/bricolage-grotesque-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-weight:400;src:url(fonts/newsreader-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-weight:400;font-style:italic;src:url(fonts/newsreader-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-weight:600;src:url(fonts/newsreader-latin-600-normal.woff2) format("woff2")}
+:root{--ink:#22302f;--soft:#56645f;--line:#d5dbd0;--paper:#fffefa;--sky:#eef2ea;
+--buy:#7a5bb0;--run:#e39a1f;--admin:#3b86c8;--profit:#2f9e62;--loss:#d8434a;--empty:#c3c9c2;
+--sans:"Bricolage Grotesque","Segoe UI",Helvetica,Arial,sans-serif;--serif:"Newsreader",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:400 17px/1.45 var(--serif);color:var(--ink);background:var(--sky);display:grid;grid-template-columns:400px minmax(0,1fr);height:100vh;height:100dvh}
+button,input{font:inherit;color:inherit}
+h1,h2,.sans,button,label,table,.chip{font-family:var(--sans)}
+#panel{background:var(--paper);border-right:1px solid var(--line);padding:22px 24px;overflow-y:auto}
+h1{font-size:29px;line-height:1.1;margin:0 0 6px;font-weight:700}
+.lead{margin:0 0 10px;color:var(--soft)}
+.note{font-size:15px;line-height:1.35;margin:0 0 16px;padding:8px 11px;background:#f3efe2;border-radius:8px}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:14px}
+#steps button{border:1px solid var(--line);background:none;border-radius:9px;padding:7px 4px;font-weight:600;font-size:13px;line-height:1.2;cursor:pointer}
+#steps button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+h2{font-size:20px;line-height:1.2;margin:0 0 5px;font-weight:700}
+#text{margin:0 0 12px}#text p{margin:0 0 10px}#text h3{font:700 16.5px/1.25 var(--sans);margin:14px 0 6px}#text ol{margin:0;padding:0;list-style:none;counter-reset:n}#text li{counter-increment:n;position:relative;padding:0 0 9px 33px;line-height:1.35}#text li:before{content:counter(n);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;background:var(--ink);color:#fff;font:600 13px/23px var(--sans);text-align:center}#text li b{font-family:var(--sans);font-weight:600;font-size:15px}
+#control{margin:0 0 12px;min-height:46px}
+#control label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+#control input{width:100%;accent-color:var(--ink);margin:6px 0 0}
+.bid{margin:0 0 13px}
+.bid .top{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.bar{position:relative;display:flex;height:13px;background:#e6e9e2;border-radius:4px;margin:4px 0 3px}
+.bar i{display:block;height:100%}.bar i:first-child{border-radius:4px 0 0 4px}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.bid p{margin:0;font-size:15.5px;color:var(--soft);line-height:1.3}
+.bid.bad .v{color:#b02a31}.bid.good .v{color:#1d7547}
+.legend{display:flex;flex-wrap:wrap;gap:4px 13px;font:600 13px/1.4 var(--sans);color:var(--soft);margin:0 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.act button,dialog button{border:1px solid var(--ink);background:none;border-radius:9px;padding:8px 13px;font-weight:600;font-size:15px;cursor:pointer}
+[hidden]{display:none!important}.act button.main{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #3b86c8;outline-offset:2px}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+#stage canvas{display:block;position:absolute;inset:0}
+.chip{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:14px;line-height:1.2;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 9px;pointer-events:none}
+.chip em{font-style:normal;width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.chip.flag{font-size:13px;padding:2px 7px}.chip.res{color:#fff;border:0;font-size:14px;padding:4px 10px;background:#1d7547;opacity:0;transition:opacity .35s}.chip.res.on{opacity:1}.chip.res.bad{background:#b02a31}
+#map{position:absolute;right:14px;top:14px;width:292px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 10px 10px;font:600 14px/1.25 var(--sans)}
+#map p{margin:0 0 7px;display:flex;justify-content:space-between;gap:8px}#map p span:last-child{color:var(--soft);font-variant-numeric:tabular-nums}
+#map svg{display:block;width:100%;height:auto;border-radius:7px;background:#dcebf0}
+#map text{font:600 11.5px var(--sans);fill:var(--ink);paint-order:stroke;stroke:#fffefa;stroke-width:2.6px;stroke-linejoin:round}
+#reset{position:absolute;right:14px;bottom:14px;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:6px 11px;font-weight:600;font-size:14px;cursor:pointer}
+dialog{border:0;border-radius:14px;padding:24px 26px;max-width:800px;width:calc(100% - 28px);max-height:88vh;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(25,35,34,.5)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-weight:600;line-height:1.3;margin:10px 0 14px}
+td,th{text-align:left;vertical-align:top;padding:7px 12px 7px 0;border-bottom:1px solid var(--line)}
+td:last-child{font-family:var(--serif);font-weight:400;font-size:15.5px;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#fail{position:absolute;inset:40% 20px auto;text-align:center}
+@media(max-width:820px){
+ body{display:block;height:auto}
+ #stage{height:68vh;height:68svh;position:relative;order:-1}
+ #panel{border:0;border-top:1px solid var(--line);padding:16px 17px 28px;overflow:visible}
+ #map{left:8px;right:8px;top:8px;width:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 7px 6px 12px}
+ #map p{display:block;margin:0}#map p span{display:block}#map svg{width:132px;flex:none}#map text{display:none}
+ .chip{font-size:12px;padding:3px 6px;text-align:center}.chip.flag{font-size:11.5px;padding:1px 5px}.chip.res{font-size:11.5px;padding:3px 6px}
+ #reset{bottom:8px;right:8px}
+ table,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:0}tr{border-bottom:1px solid var(--line);padding:8px 0}
+}
+@media(max-width:820px){.wrap{display:flex;flex-direction:column}#panel,#stage{flex:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body class="wrap">
+<main id="panel">
+ <h1>Two trains, one track</h1>
+ <p class="lead">An open financial model for KL to JB train fares, with demand forecasts from statistical and machine learning models.</p>
+ <p class="sans" style="font-weight:600;font-size:15px;margin:0 0 12px"><a href="feasibility-study.html" style="color:inherit;text-underline-offset:3px">Read the feasibility study</a></p>
+ <p class="note"><b>The bids are hypothetical.</b> Neither company took part, prices are estimates from public contracts, and the quality of the trains is not judged.</p>
+ <div id="steps"></div>
+ <h2 id="head"></h2>
+ <div id="text"></div>
+ <div id="control"></div>
+ <div id="bids"></div>
+ <div class="act"><button class="main" id="next">See the fares</button><button id="go">Run the trains</button><button id="open">All assumptions</button></div>
+ <div class="legend">
+  <span><i style="background:var(--buy)"></i>Buying or leasing (the lease includes maintenance)</span><span><i style="background:var(--run)"></i>Running the train</span><span><i style="background:var(--admin)"></i>Stations, sales, management</span><span><i style="background:var(--profit)"></i>Profit</span><span><i style="background:var(--loss)"></i>Needed but not sold</span><span><i style="background:var(--empty)"></i>Empty seat</span>
+ </div>
+ <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
+</main>
+<section id="stage" aria-label="Three model trains side by side. Each seat is coloured by what its ticket pays for.">
+ <div id="map"><p><span id="where"></span><span id="km"></span></p><svg id="mapsvg" role="img" aria-label="Map of the railway line from KL Sentral to JB Sentral with the position of the trains"></svg></div>
+ <button id="reset">Reset view</button>
+</section>
+<dialog id="dlg" aria-labelledby="dh">
+ <h2 id="dh" tabindex="-1" autofocus style="outline:none">All assumptions</h2>
+ <p>The published fares of many railways rest on financial models whose assumptions are private. Here every value is visible.</p>
+ <table><thead><tr><th>Assumption</th><th>Value</th><th>What guided it</th></tr></thead><tbody id="rows"></tbody></table>
+ <h2>What this model is, and is not</h2>
+ <p>It is a fare and cost model for a feasibility study. Finance specialists often expect three linked statements: income, balance sheet and cash flow. This study has a yearly cash flow for each bid, but not all three, because it looks at one train service and not at a whole company. At today's observed fare of RM90 the model shows profits of 30% to 43%, which suggests that some real costs are missing or too low.</p>
+ <p>One seat in the scene is one passenger for the full trip. The numbers are averages for a journey, and the stations stand at their true distances along the line. Map: railway line and coast from Natural Earth.</p>
+ <button id="close">Close</button>
+</dialog>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "./lib/OrbitControls.js";
+const $=q=>document.querySelector(q), css=n=>getComputedStyle(document.documentElement).getPropertyValue("--"+n).trim();
+const stage=$("#stage"), still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const [M,RT]=await Promise.all(["model","route"].map(n=>fetch(`data/${n}.json`).then(r=>r.json())));
+await Promise.all([document.fonts.load('700 20px "Bricolage Grotesque"'),document.fonts.load('600 20px "Bricolage Grotesque"')]).catch(()=>{});
+const BIDS=M.bids, rm=v=>"RM"+Math.round(v), C={buy:css("buy"),run:css("run"),admin:css("admin"),profit:css("profit"),loss:css("loss"),empty:"#d9ddd6"};
+const STOPS=RT.stations.map(s=>s[0]), AT=RT.stations.map(s=>s[1]);
+
+/* ---------- steps ---------- */
+const own=b=>rm(M.own[b].fare);
+const STEPS=[
+ {tab:"The study",head:"What fare would each bid need?",
+  html:`<p>Suppose Hyundai Rotem and CRRC both bid to supply new trains for the KL to JB line. We compare the fare that each bid would need. The third train is the CRRC train again, leased instead of bought.</p>
+  <p><b>Why these two?</b> KTMB's ETS already runs trains from both. Hyundai Rotem built the first generation with Mitsubishi Electric, and CRRC built the later ones.</p>
+  <h3>Our way of financial modelling</h3>
+  <ol><li><b>Demand forecast.</b> Statistical and machine learning models, tested on real ticket sales.</li>
+  <li><b>Costs.</b> Buying with a loan or leasing, then maintenance, electricity, crew and stations.</li>
+  <li><b>Scenarios.</b> Low, central, high and disrupted demand, and tests of the assumptions.</li>
+  <li><b>Fare.</b> The lowest fare that reaches the profit target, here 5%.</li></ol>`,get:()=>M.own,intro:true},
+ {tab:"Own fare",head:"What fare does each bid need?",
+  text:`To earn a 5% profit from 2027 to 2040, the CRRC bid needs an average fare of ${own("CRRC")} in 2027, Hyundai Rotem ${own("Hyundai Rotem")} and the CRRC lease ${own("CRRC, lease")}. The fares then rise with inflation. At its own fare, each bid covers its costs at about the same seat.`,get:()=>M.own},
+ {tab:"Same fare",head:"What if all three charge the same?",
+  text:"Move the fare. The timetable follows the demand, so about 240 seats are sold on every journey. The higher the fare, the fewer of them are needed to pay the costs.",
+  ctl:{label:"Average fare in 2027",min:45,max:90,value:65,show:rm},get:v=>M.same[v]},
+ {tab:"Frozen fare",head:"What if the fare is frozen?",
+  text:"Each bid starts with its own fare, which then stays the same while prices rise by 2.5% a year. Every ticket pays for less, so more seats are needed. The fare policy matters more than the choice of train.",
+  ctl:{label:"Year",min:2027,max:2040,value:2040,show:v=>v},get:v=>M.frozen[v],year:true},
+ {tab:"New rival",head:"What if a high-speed line opens in 2036?",
+  text:`It takes 40% of the trips, and nobody planned for it. Trains already bought or leased must still be paid for. In 2036 even a full leased train would lose money. If leased trains could be handed back, the lease would earn about RM${Math.round(M["give back"].left)}m that year instead.`,
+  ctl:{label:"Year",min:2027,max:2040,value:2036,show:v=>v},get:v=>M.line[v],year:true,fleet:true}];
+let step=0;
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.tab;b.onclick=()=>setStep(i);$("#steps").append(b)});
+M.assumptions.forEach(r=>{const tr=document.createElement("tr");r.forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});$("#rows").append(tr)});
+$("#next").onclick=()=>setStep(1);
+$("#open").onclick=()=>{$("#dlg").showModal();$("#dh").focus();$("#dlg").scrollTop=0}; $("#close").onclick=()=>$("#dlg").close();
+$("#dlg").onclick=e=>{if(e.target===$("#dlg"))$("#dlg").close()};
+
+/* ---------- scene ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color("#eef2ea"); scene.fog=new THREE.Fog("#eef2ea",95,190);
+const camera=new THREE.PerspectiveCamera(28,1,1,400), ctl=new OrbitControls(camera,renderer.domElement);
+ctl.enableDamping=true; ctl.maxPolarAngle=1.4; ctl.minDistance=14; ctl.maxDistance=130; ctl.enablePan=true;
+let moved=false; ctl.addEventListener("start",()=>moved=true);
+scene.add(new THREE.HemisphereLight("#ffffff","#cfd8c4",1.65));
+const sun=new THREE.DirectionalLight("#fff6e6",2.0); sun.position.set(-14,34,20); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-27,right:27,top:24,bottom:-24,far:90}); sun.shadow.bias=-.0006; sun.shadow.normalBias=.09; scene.add(sun);
+const mats={}, mat=(c,r=.75)=>mats[c+r]??=new THREE.MeshStandardMaterial({color:c,roughness:r});
+const mesh=(g,m,x=0,y=0,z=0,p=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const LANES=[-6.2,0,6.2], CAR=5.05, GAP=.28, LEN=6*(CAR+GAP), X0=-LEN/2-2.3, ROWS=13, T=240;
+const ground=mesh(new THREE.PlaneGeometry(600,400),mat("#d6e2c8",1)); ground.rotation.x=-Math.PI/2; ground.castShadow=false;
+LANES.forEach(z=>{const b=mesh(new THREE.BoxGeometry(400,.1,4.2),mat("#d3cdbd",1),0,.03,z);b.castShadow=false;
+ [-1,1].forEach(s=>mesh(new THREE.BoxGeometry(400,.12,.14),mat("#8b9390",.5),0,.25,z+s*1.1))});
+const world=new THREE.Group(); scene.add(world);
+const O=new THREE.Object3D();
+function batch(geo,m,list,parent=world){const im=new THREE.InstancedMesh(geo,m,list.length);list.forEach((t,i)=>{O.position.set(t[0],t[1],t[2]);O.rotation.set(t[6]||0,t[7]||0,t[8]||0);O.scale.set(t[3]??1,t[4]??1,t[5]??1);O.updateMatrix();im.setMatrixAt(i,O.matrix)});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;parent.add(im);return im}
+const sl=[]; for(let x=-110;x<=110;x+=1.1)LANES.forEach(z=>sl.push([x,.13,z]));
+const sleepers=batch(new THREE.BoxGeometry(.4,.14,3),mat("#a98f70",1),sl,scene);
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const trunk=[],leaf=[],bush=[],hill=[],tower=[],tower2=[];
+for(let i=0;i<230;i++){const x=-75+rnd()*(T+150),far=rnd()<.78,z=far?-14-rnd()*30:12+rnd()*14,s=.8+rnd()*.6;
+ if(rnd()<.55){const h=(far?2.6:1.5)*s;trunk.push([x,h/2,z,s,h,s]);for(let k=0;k<7;k++){const a=k*.9+x;leaf.push([x+Math.cos(a)*.8*s,h-.05,z+Math.sin(a)*.8*s,1.05*s,.16*s,.36*s,0,-a,-.35])}}
+ else bush.push([x,.5*s,z,1.1*s,.9*s,1.1*s])}
+for(let i=0;i<22;i++)hill.push([-90+i*21+rnd()*8,-1.5,-62-rnd()*22,17+rnd()*10,7+rnd()*6,11]);
+[[0,15],[T,9]].forEach(([cx,h],j)=>{for(let i=0;i<13;i++){const y=h*(.35+rnd()*.65);(i%2?tower:tower2).push([cx-21+i*3.5,y/2,-25-rnd()*12,2.6,y,2.6])}});
+batch(new THREE.CylinderGeometry(.13,.2,1,7),mat("#a98a68",1),trunk); batch(new THREE.SphereGeometry(1,10,6),mat("#6fa667",1),leaf);
+batch(new THREE.SphereGeometry(1,14,10),mat("#8fbb7c",1),bush); batch(new THREE.SphereGeometry(1,24,14),mat("#cbdcba",1),hill);
+batch(new THREE.BoxGeometry(1,1,1),mat("#f4ead8",.9),tower); batch(new THREE.BoxGeometry(1,1,1),mat("#cfdde0",.9),tower2);
+const signs=STOPS.map((_,i)=>{const g=new THREE.Group();g.position.set(AT[i]*T,0,-11.2);world.add(g);
+ mesh(new THREE.BoxGeometry(14,.7,3),mat("#efe9db",1),0,.35,0,g);
+ [-3.2,3.2].forEach(x=>mesh(new THREE.CylinderGeometry(.11,.11,3.2,8),mat("#5d6a66"),x,2,0,g));
+ const b=mesh(new THREE.BoxGeometry(8.4,1.7,.2),mat("#fffefa"),0,3.9,0,g);return b});
+const plates=STOPS.map(n=>{const c=document.createElement("canvas");c.width=1008;c.height=204;const k=c.getContext("2d");k.fillStyle="#22302f";k.fillRect(0,0,1008,204);k.fillStyle="#fffefa";k.font='700 116px "Bricolage Grotesque",sans-serif';k.textAlign="center";k.textBaseline="middle";k.fillText(n,504,108);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshBasicMaterial({map:t})});
+const plateMesh=signs.map(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(8.2,1.66),plates[0]);p.position.z=.11;s.add(p);return p});
+
+/* ---------- chubby trains ---------- */
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+const ext=(s,d,b)=>new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:10}).rotateX(-Math.PI/2);
+const W=3.4, lower=ext(rr(CAR-.3,W-.3,.5),.55,.15), ring=rr(CAR-.16,W-.16,.55); ring.holes.push(rr(CAR-.42,W-.42,.42));
+const upper=ext(ring,.5,.06), wheelG=new THREE.CylinderGeometry(.42,.42,.3,18).rotateX(Math.PI/2), hubG=new THREE.CylinderGeometry(.16,.16,.34,12).rotateX(Math.PI/2);
+const winG=ext(rr(.56,.27,.1),.03,.015).rotateX(Math.PI/2);
+const seatG=new THREE.BoxGeometry(.27,.14,.56), backG=new THREE.BoxGeometry(.07,.36,.56), bodyG=new THREE.CylinderGeometry(.11,.19,.42,10), headG=new THREE.SphereGeometry(.175,12,10);
+const seatPos=n=>{const c=Math.floor(n/52),j=n%52,r=Math.floor(j/4),k=j%4;return[X0+c*(CAR+GAP)+CAR/2+(r-6)*.345,[-1.12,-.5,.5,1.12][k]]};
+/* the nose: cross-sections of a long, sloping cab, drawn one after the other */
+const NOSE=5, smooth=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)}, mix=(a,b,t)=>a+(b-a)*t;
+function noseGeo(){const nu=90,na=96,pos=[],idx=[];
+ for(let i=0;i<=nu;i++){const e=i/nu,u=1-Math.pow(1-e,1.6),round=Math.sqrt(Math.max(0,1-Math.pow(smooth(0,1,(u-.72)/.28)>0?(u-.72)/.28:0,2.4)));
+  const top=(mix(3.15,1.95,smooth(.2,.78,u))-1.12)*round+1.12, bot=1.12-(1.12-mix(.5,.56,u))*round, hw=mix(W/2,1.12,smooth(.15,1,u))*mix(.12,1,round)*(round<.001?0:1), lip=1-.05*smooth(.04,0,u);
+  for(let j=0;j<=na;j++){const a=j/na*Math.PI*2,c=Math.cos(a),n=Math.sin(a),q=2/3.2,cy=1.12,y=cy+(n>0?(top-cy):(cy-bot))*Math.sign(n)*Math.pow(Math.abs(n),q)*lip,z=hw*lip*Math.sign(c)*Math.pow(Math.abs(c),q);
+   pos.push(u*NOSE,y,z);
+  }}
+ for(let i=0;i<nu;i++)for(let j=0;j<na;j++){const p=i*(na+1)+j,q=p+na+1;idx.push(p,q,p+1,q,q+1,p+1)}
+ const back=pos.length/3;pos.push(0,1.8,0);for(let j=0;j<na;j++)idx.push(back,j,j+1);
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+/* paint: windscreen, side window, company colour below and on the roof */
+function noseMat(col){const m=new THREE.MeshStandardMaterial({color:"#fff8ea",roughness:.42,side:2});
+ m.onBeforeCompile=h=>{h.uniforms.paint={value:new THREE.Color(col)};h.uniforms.glass={value:new THREE.Color("#24343b")};
+  h.vertexShader=h.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vL;").replace("#include <begin_vertex>","#include <begin_vertex>\nvL=position;");
+  h.fragmentShader=h.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vL;uniform vec3 paint,glass;float on(float v){float w=max(fwidth(v),.004);return smoothstep(-w,w,v);}`).replace("#include <color_fragment>",`#include <color_fragment>
+float u=vL.x/5.,az=abs(vL.z),hw=mix(1.7,1.12,smoothstep(.15,1.,u));
+float low=on(mix(1.24,.74,smoothstep(.1,.75,u))-vL.y),roof=on(.245-u)*on(vL.y-2.84);
+float q=(u-.25)/.38,screen=on(u-.25)*on(.63-u)*on(hw*mix(.93,.78,q)-az)*on(vL.y-mix(2.42,1.8,q)),win=on(u-.055)*on(.2-u)*on(vL.y-2.05)*on(2.62-vL.y)*on(az-hw*.8);
+diffuseColor.rgb=mix(mix(diffuseColor.rgb,paint,clamp(low+roof,0.,1.)),glass,clamp(screen+win,0.,1.));`)};
+ return m}
+const trains=BIDS.map((name,i)=>{
+ const col=M.colours[name], g=new THREE.Group(); g.position.z=LANES[i]; scene.add(g);
+ const wheels=[];
+ for(let c=0;c<6;c++){const x=X0+c*(CAR+GAP)+CAR/2; mesh(lower,mat(col,.5),x,.62,0,g); mesh(upper,mat("#fff8ea",.5),x,1.3,0,g);
+  for(let k=0;k<5;k++)[-1,1].forEach(z=>mesh(winG,mat('#2f424a',.3),x-1.7+k*.85,1.61,z*(W/2-.015),g));
+  if(c<5)mesh(new THREE.BoxGeometry(.6,.3,1),mat("#5d6a66"),x+CAR/2+GAP/2,.8,0,g);
+  [-1.45,1.45].forEach(dx=>[-1.45,1.45].forEach(z=>{const w=mesh(wheelG,mat("#39413f"),x+dx,.66,z,g);mesh(hubG,mat("#f3e9d2"),0,0,0,w);mesh(new THREE.BoxGeometry(.5,.08,.33),mat("#8b9390"),0,0,0,w);wheels.push(w)}))}
+ const head=new THREE.Group(); head.position.set(X0+LEN-.08,0,0); g.add(head);
+ const shell=new THREE.Mesh(noseGeo(),noseMat(col)); shell.castShadow=shell.receiveShadow=true; head.add(shell);
+ [.95,2.9].forEach(x=>[-1.15,1.15].forEach(z=>{const w=mesh(wheelG,mat("#39413f"),x,.66,z,head);mesh(hubG,mat("#f3e9d2"),0,0,0,w);mesh(new THREE.BoxGeometry(.5,.08,.33),mat("#8b9390"),0,0,0,w);wheels.push(w)}));
+ /* headlights are laid on the surface with a ray */
+ const ray=new THREE.Raycaster(); shell.updateWorldMatrix(true,false);
+ const hit=(o,d)=>{ray.set(o.clone().applyMatrix4(shell.matrixWorld),d.normalize());const h=ray.intersectObject(shell)[0];return h?{p:shell.worldToLocal(h.point.clone()),n:h.face.normal.clone().multiplyScalar(Math.sign(-h.face.normal.dot(ray.ray.direction))||1)}:null};
+ const stick=(geo,m,h,sx,sy,sz,lift=0)=>{const o=mesh(geo,m,0,0,0,head);o.position.copy(h.p).addScaledVector(h.n,lift);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),h.n);o.scale.set(sx,sy,sz);return o};
+ const ball=new THREE.SphereGeometry(1,24,18);
+ const around=(phi,y)=>{const d=new THREE.Vector3(Math.cos(phi),0,Math.sin(phi)),c=new THREE.Vector3(3.9,y,0);return hit(c.clone().addScaledVector(d,6),d.negate())};
+ [-1,1].forEach(z=>{const l=around(z*1.05,1.72);if(l)stick(ball,mat("#fff3c4",.3),l,.22,.13,.05);});
+ /* signal: dark on the way, green when the costs are covered, red when they are not */
+ const sig=new THREE.Group(); g.add(sig); const post=mat("#22302f");
+ mesh(new THREE.CylinderGeometry(.08,.08,2.3,10),post,0,1.15,0,sig); mesh(new THREE.CylinderGeometry(.3,.36,.22,16),mat("#8b9390"),0,.11,0,sig);
+ const box=new THREE.Group(); box.position.y=3.05; sig.add(box); mesh(ext(rr(1.02,1.9,.4),.3,.04).rotateX(Math.PI/2),post,0,0,-.15,box);
+ const lamp=y=>{const m=new THREE.MeshStandardMaterial({color:"#4b5956",roughness:.35});mesh(new THREE.SphereGeometry(.34,20,14),m,0,y,.2,box).scale.z=.45;return m}, green=lamp(.43), red=lamp(-.43);
+ const im=(geo,m)=>{const o=new THREE.InstancedMesh(geo,m,312);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;g.add(o);return o};
+ const white=()=>new THREE.MeshStandardMaterial({color:"#fff",roughness:.7});
+ const seat=im(seatG,white()),back=im(backG,white()),body=im(bodyG,white()),hd=im(headG,white());
+ for(let n=0;n<312;n++){const[x,z]=seatPos(n);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.position.set(x,1.5,z);O.updateMatrix();seat.setMatrixAt(n,O.matrix);O.position.set(x-.13,1.64,z);O.updateMatrix();back.setMatrixAt(n,O.matrix)}
+ const flag=new THREE.Group(); g.add(flag);
+ mesh(new THREE.CylinderGeometry(.06,.06,3.3,8),mat("#22302f"),0,1.65,0,flag);
+ const tri=new THREE.Shape();tri.moveTo(0,0);tri.lineTo(-1.15,.38);tri.lineTo(0,.76);
+ const cloth=mesh(new THREE.ExtrudeGeometry(tri,{depth:.05,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:"#8b9390",side:2}),0,2.5,0,flag);
+ const chip=document.createElement("div");chip.className="chip";const fl=document.createElement("div");fl.className="chip flag";const res=document.createElement("div");res.className="chip res";stage.append(chip,fl,res);
+ return{name,g,wheels,head,sig,box,green,red,res,seat,back,body,hd,flag,cloth,chip,fl,scale:new Float32Array(312),hop:0,done:false,d:null,flagX:null}});
+
+/* ---------- state ---------- */
+const K=new THREE.Color();
+const SECONDS=24;   // length of one journey
+let run={on:false,t:0,p:1,dir:1};
+function apply(){
+ const s=STEPS[step],v=s.ctl?+$("#slider").value:null,data=s.get(v);
+ if(s.ctl)$("#val").textContent=s.ctl.show(v);
+ $("#bids").textContent="";const say=[];
+ trains.forEach(t=>{const d=data[t.name];t.d=d;t.A=Math.round(d.buy);t.B=Math.round(d.buy+d.run);t.N=Math.round(d.need);t.S=Math.round(d.sold);t.loss=d.need>d.sold;
+  for(let n=0;n<312;n++){K.set(n<t.A?C.buy:n<t.B?C.run:n<t.N?C.admin:C.profit);t.body.setColorAt(n,K);K.lerp(new THREE.Color("#fff"),.22);t.hd.setColorAt(n,K)}
+  t.body.instanceColor.needsUpdate=t.hd.instanceColor.needsUpdate=true;t.ghost=null;
+  const nx=t.N>312?X0+LEN+6.6+Math.min(1.5,(t.N-312)*.06):seatPos(Math.max(0,t.N-1))[0];t.flagTo=nx;if(t.flagX===null)t.flagX=nx;
+  const dot=`<em style="background:${M.colours[t.name]}"></em>`;
+  t.chip.innerHTML=dot+t.name+(tall?"<br>":", ")+rm(d.fare); t.fl.textContent=t.N>312?`needs ${t.N}, has 312`:`seat ${t.N}`;
+  const el=document.createElement("div");el.className="bid "+(t.loss?"bad":"good");
+  const verdict=s.year?`${d.left<0?"loss":"profit"} of RM${Math.max(1,Math.round(Math.abs(d.left)))}m`:(Math.round(d.profit)===0?"about break-even":`${Math.abs(Math.round(d.profit))}% ${d.profit<0?"loss":"profit"}`);
+  {const r=verdict[0].toUpperCase()+verdict.slice(1);t.res.innerHTML=tall?r.replace(/^(Loss|Profit) of /,'$1<br>').replace(/^(\S+%) /,'$1<br>'):r}t.res.classList.toggle('bad',t.loss);
+  const w=(a,b,c)=>b>a?`<i style="width:${(b-a)/3.5}%;background:${c}"></i>`:"",S=t.S,c=x=>Math.min(x,S);
+  el.innerHTML=`<div class="top"><span>${t.name}, ${rm(d.fare)}</span><span class="v">${verdict}</span></div><div class="bar">${w(0,c(t.A),C.buy)}${w(c(t.A),c(t.B),C.run)}${w(c(t.B),c(t.N),C.admin)}${t.loss?w(S,t.N,C.loss):w(t.N,S,C.profit)}<b style="left:${312/3.5}%" title="312 seats"></b></div><p>Needs ${t.N} seats, sells ${S}.${s.fleet?` ${d["trains needed"]} of ${d["trains paid"]} trains in use.`:""}</p>`;
+  $("#bids").append(el);say.push(`${t.name}: needs ${t.N} seats, sells ${S}, ${verdict}`)});
+ clearTimeout(apply.t);apply.t=setTimeout(()=>$("#live").textContent=say.join(". "),500)}
+function setStep(i){step=i;const s=STEPS[i];[...$("#steps").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ $("#head").textContent=s.head;if(s.html)$("#text").innerHTML=s.html;else $("#text").textContent=s.text;$("#bids").hidden=!!s.intro;$("#next").hidden=!s.intro;$("#go").classList.toggle("main",!s.intro);$("#control").innerHTML="";$("#control").hidden=!s.ctl;
+ if(s.ctl){const c=s.ctl;$("#control").innerHTML=`<label for="slider"><span>${c.label}</span><span id="val"></span></label><input id="slider" type="range" min="${c.min}" max="${c.max}" value="${c.value}">`;$("#slider").oninput=()=>{c.value=+$("#slider").value;apply()}}
+ apply();start(true)}
+/* direction: 1 = KL to JB, -1 = JB to KL; each run goes the other way */
+function start(keep){if(!keep)run.dir*=-1;plateMesh.forEach((p,i)=>{const j=run.dir>0?i:5-i;p.material=plates[j];signs[i].parent.position.x=T*(run.dir>0?AT[j]:1-AT[j])});run.on=!still;run.t=0;run.p=still?1:0;trains.forEach(t=>t.done=false);
+ $("#go").textContent=run.dir>0?"Run back, JB to KL":"Run again, KL to JB"}
+$("#go").onclick=()=>start(false);
+const P=RT.line, along=f=>{let i=1;while(i<P.length-1&&P[i][2]<f)i++;const a=P[i-1],b=P[i],k=Math.max(0,Math.min(1,(f-a[2])/(b[2]-a[2]||1)));return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
+const route="M"+P.map(p=>p[0]+" "+p[1]).join("L");
+$("#mapsvg").setAttribute("viewBox",`0 0 ${RT.width} ${RT.height}`);
+$("#mapsvg").innerHTML=Object.entries(RT.land).map(([n,d])=>`<path d="${d}" fill="${n==="Malaysia"?"#dbe6cf":"#eceae1"}" stroke="#b9c8b4" stroke-width=".7"/>`).join("")+
+ `<path d="${route}" fill="none" stroke="#9aa59f" stroke-width="3" stroke-linejoin="round"/><path id="gone" d="${route}" pathLength="1" fill="none" stroke="#22302f" stroke-width="3" stroke-linejoin="round"/>`+
+ STOPS.map((n,i)=>{const[x,y]=along(AT[i]);return`<circle cx="${x}" cy="${y}" r="3.1" fill="#fffefa" stroke="#22302f" stroke-width="1.6"/><text x="${x+(i==2?-7:8)}" y="${y+(i==2?13:i==5?11:3)}" ${i==2?'text-anchor="end"':""}>${n}</text>`}).join("")+
+ `<g id="mini"><path d="M-15 -5v-7q0-2 2-2h17q4 0 8 4l3 3q1 2-1 2z" fill="#fffefa" stroke="#22302f" stroke-width="1.4" stroke-linejoin="round"/><path d="M-12-10.500h3M-7-10.500h3M-2-10.500h3" stroke="#22302f" stroke-width="2.200"/><path d="M5-12.500l4 3.500h-4z" fill="#22302f"/><path d="M-15-5.700h28" stroke="#bb3e03" stroke-width="2"/><circle cx="-10" cy="-3.500" r="1.900" fill="#22302f"/><circle cx="6" cy="-3.500" r="1.900" fill="#22302f"/></g>`;
+function drawMap(){const f=run.dir>0?run.p:1-run.p,[x,y]=along(f);$("#mini").setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${run.dir*(tall?1.9:1)} ${tall?1.9:1})`);
+ const g=$("#gone");g.setAttribute("stroke-dasharray",run.dir>0?`${f} 2`:`0 ${f} ${1-f} 2`);
+ const near=STOPS[AT.reduce((b,a,i)=>Math.abs(a-f)<Math.abs(AT[b]-f)?i:b,0)];
+ $("#where").textContent=run.p>=1?"Arrived: "+near:`${run.dir>0?"KL to JB":"JB to KL"}, near ${near.replace(" Sentral","")}`;$("#km").textContent=Math.round(run.p*369)+" of 369 km"}
+
+/* ---------- view ---------- */
+let tall=false;
+function fit(force){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;const was=tall;tall=w/h<.85;camera.updateProjectionMatrix();
+ if(was!==tall&&trains[0].d)apply();
+ if(force||!moved||was!==tall){const v=Math.tan(camera.fov*Math.PI/360),hw=v*camera.aspect;
+  if(tall){const d=Math.max(20/v*1.2,10.5/hw),c=-3;ctl.target.set(c,0,0);camera.position.set(c+d*.5,d*.87,0)}
+  else{const d=Math.max(22/hw,13/v);ctl.target.set(.9,.5,-.4);camera.position.set(.9+d*.3,d*.62,d*.72)}
+  ctl.update();moved=false}
+ signs.forEach(b=>b.parent.children.forEach((o,i)=>o.visible=!tall||i===0))}
+new ResizeObserver(()=>fit()).observe(stage); $("#reset").onclick=()=>fit(true);
+const V=new THREE.Vector3();
+function place(el,x,y,z,ax,ay){V.set(x,y,z).project(camera);const w=stage.clientWidth,h=stage.clientHeight,ew=el.offsetWidth,eh=el.offsetHeight;
+ let px=(V.x+1)/2*w-ew*ax,py=(1-V.y)/2*h-eh*ay;el.style.visibility=V.z>1||px<-ew||px>w||py<-eh||py>h?"hidden":"visible";px=Math.max(4,Math.min(w-ew-4,px));el.style.transform=`translate(${px}px,${py}px)`}
+
+/* ---------- animation ---------- */
+const clock=new THREE.Clock(); let time=0,lastX=0;
+function frame(){const dt=Math.min(clock.getDelta(),.05);time+=dt;
+ if(run.on){run.t+=dt/SECONDS;if(run.t>=1){run.t=1;run.on=false}const t=run.t;run.p=t<.5?2*t*t:1-2*(1-t)*(1-t)}
+ const x=run.p*T,dx=x-lastX;lastX=x;world.position.x=-x;sleepers.position.x=-(x%1.1);
+ drawMap();
+ const speed=Math.min(1,Math.abs(dx)/Math.max(dt,.001)/14),fill=Math.min(1,run.p/.93);
+ trains.forEach((t,i)=>{const count=fill*t.S;let dirty=false;
+  for(let n=0;n<312;n++){const to=n<count-.01?1:0,s=t.scale[n];if(s!==to||t.first!==false){let v=still?to:s+(to-s)*Math.min(1,dt*11);if(Math.abs(v-to)<.01)v=to;t.scale[n]=v;dirty=true;const[px,z]=seatPos(n),q=v*(1+.9*(1-v))+.0001;O.rotation.set(0,0,0);O.scale.setScalar(q);O.position.set(px+.02,1.57+.21*q,z);O.updateMatrix();t.body.setMatrixAt(n,O.matrix);O.position.y=1.57+.5*q;O.updateMatrix();t.hd.setMatrixAt(n,O.matrix)}}
+  t.first=false;if(dirty)t.body.instanceMatrix.needsUpdate=t.hd.instanceMatrix.needsUpdate=true;
+  const end=fill>=1,key=end?t.S+"_"+t.N:"none";
+  if(t.ghost!==key){t.ghost=key;for(let n=0;n<312;n++){K.set(end&&n>=t.S&&n<t.N?C.loss:C.empty);t.seat.setColorAt(n,K);t.back.setColorAt(n,K)}t.seat.instanceColor.needsUpdate=t.back.instanceColor.needsUpdate=true}
+  const ok=!t.loss&&count>=t.N-.5;if(ok&&!t.done&&run.on)t.hop=1;t.done=ok;t.hop=Math.max(0,t.hop-dt*1.3);
+  t.cloth.material.color.set(ok?C.profit:end?C.loss:"#8b9390");
+  const light=(m,on,c)=>{m.color.set(on?c:"#4b5956");m.emissive.set(on?c:"#000");m.emissiveIntensity=on?.75:0};
+  light(t.green,ok,"#35c46f");light(t.red,end&&!ok,"#f0474e");t.res.classList.toggle("on",end);
+  const jump=Math.abs(Math.sin(t.hop*Math.PI*2))*.55*t.hop;
+  t.g.position.y=jump+(still?0:Math.sin(time*11+i*2)*.025*speed);t.head.rotation.z=still?0:Math.sin(time*5+i)*.03*speed;
+  const sq=1+(still?0:Math.sin(time*2.2+i*1.7)*.012);t.head.scale.set(1/sq,sq,1/sq);
+  t.wheels.forEach(w=>w.rotation.z-=dx/.42);
+  t.flagX+=(t.flagTo-t.flagX)*(still?1:Math.min(1,dt*8));t.flag.position.set(t.flagX,0,t.N>312?0:W/2+.28);
+  const z=LANES[i];if(tall){place(t.chip,X0,1.5,z,.5,0);const w=stage.clientWidth,e=t.chip;e.style.visibility="visible";e.style.transform=`translate(${w*[.82,.5,.18][i]-e.offsetWidth/2}px,104px)`}else place(t.chip,X0-.1,1.9,z-W/2,0,1.15);
+  t.sig.position.set(X0+LEN+NOSE+.9,0,W/2+.55);t.box.rotation.set(tall?-.7:-.35,tall?Math.PI/2:.5,0,"YXZ");
+  if(tall)place(t.res,X0+LEN+1.5,3,z,.5,.5);else place(t.res,X0+LEN+1.6,3.2,z,.5,1.15);
+  place(t.fl,t.flagX,3.35,z+t.flag.position.z,.5,1.1)});
+ ctl.update();renderer.render(scene,camera)}
+fit(true);setStep(0);renderer.setAnimationLoop(frame);
+</script>
+<script>addEventListener("unhandledrejection",e=>{if(document.querySelector("#stage canvas"))return;const p=document.createElement("p");p.id="fail";p.textContent="The 3D scene could not start. Open the page through a local web server and check that data/model.json is there.";document.getElementById("stage").append(p)})</script>
+</body>
+</html>

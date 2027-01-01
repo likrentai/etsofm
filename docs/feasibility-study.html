@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What fare would a new KL to JB train need? Feasibility study</title>
+<meta name="description" content="An open financial model for KL to JB train fares, with demand forecasts from statistical and machine learning models.">
+<link rel="icon" href="data:,">
+<style>
+/* Fonts are stored next to this page (docs/fonts), both under the SIL Open Font License */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+
+:root {
+  --ink: #22302f; --muted: #56645f; --head: #22302f; --clay: #005f73; --blue: #3b86c8;
+  --b0: #e39a1f; --paper: #ffffff; --rule: #d5dbd0;
+  --sans: "Bricolage Grotesque", "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 19px; line-height: 1.65; }
+a { color: var(--head); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------- Opening ---------- */
+.opening { max-width: 1080px; margin: 0 auto; padding: 56px 24px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; align-items: start; }
+.opening h1 { font-family: var(--sans); font-weight: 700; font-size: 3.2rem; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 8px; color: var(--head); }
+.subtitle { font-family: var(--sans); font-weight: 600; font-size: 1.2rem; line-height: 1.3; color: var(--ink); margin: 0 0 20px; }
+.standfirst { font-size: 1.25rem; line-height: 1.5; margin: 0 0 24px; max-width: 34em; }
+.byline { font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: var(--muted); margin: 0 0 16px; }
+.links { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-weight: 600; font-size: 0.95rem; }
+.links li { margin: 6px 0; }
+.pdf-link { display: none; }
+.lead { margin: 0; }
+.lead img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+figcaption { font-size: 0.85rem; line-height: 1.45; color: var(--muted); margin-top: 8px; font-style: italic; }
+
+/* ---------- The margin: the June and July level of each year, 1960 at the top, 2027 in clay at the bottom ---------- */
+.line { max-width: 1080px; margin: 0 auto; padding: 8px 24px 64px; }
+.line-inner { position: relative; padding-left: 64px;  }
+.line-inner::before {
+  content: ""; position: absolute; left: 4px; top: 18px; bottom: 30px; width: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 156' preserveAspectRatio='none'%3E%3Cpath fill='%237a5bb0' fill-opacity='.75' d='M0 0.12h13v.76h-13zM15 0.12h13v.76h-13zM0 1.12h13v.76h-13zM15 1.12h13v.76h-13zM0 2.12h13v.76h-13zM15 2.12h13v.76h-13zM0 3.12h13v.76h-13zM15 3.12h13v.76h-13zM0 4.12h13v.76h-13zM15 4.12h13v.76h-13zM0 5.12h13v.76h-13zM15 5.12h13v.76h-13zM0 6.12h13v.76h-13zM15 6.12h13v.76h-13zM0 7.12h13v.76h-13zM15 7.12h13v.76h-13zM0 8.12h13v.76h-13zM15 8.12h13v.76h-13zM0 9.12h13v.76h-13zM15 9.12h13v.76h-13zM0 10.12h13v.76h-13zM15 10.12h13v.76h-13zM0 11.12h13v.76h-13zM15 11.12h13v.76h-13zM0 12.12h13v.76h-13zM15 12.12h13v.76h-13zM0 13.12h13v.76h-13zM15 13.12h13v.76h-13zM0 14.12h13v.76h-13zM15 14.12h13v.76h-13zM0 15.12h13v.76h-13zM15 15.12h13v.76h-13zM0 16.12h13v.76h-13zM15 16.12h13v.76h-13zM0 17.12h13v.76h-13zM15 17.12h13v.76h-13zM0 18.12h13v.76h-13zM15 18.12h13v.76h-13zM0 19.12h13v.76h-13zM15 19.12h13v.76h-13zM0 20.12h13v.76h-13zM15 20.12h13v.76h-13zM0 21.12h13v.76h-13zM15 21.12h13v.76h-13zM0 22.12h13v.76h-13zM15 22.12h13v.76h-13zM0 23.12h13v.76h-13zM15 23.12h13v.76h-13zM0 24.12h13v.76h-13zM15 24.12h13v.76h-13z'/%3E%3Cpath fill='%23e39a1f' fill-opacity='.75' d='M0 25.12h13v.76h-13zM15 25.12h13v.76h-13zM0 26.12h13v.76h-13zM15 26.12h13v.76h-13zM0 27.12h13v.76h-13zM15 27.12h13v.76h-13zM0 28.12h13v.76h-13zM15 28.12h13v.76h-13zM0 29.12h13v.76h-13zM15 29.12h13v.76h-13zM0 30.12h13v.76h-13zM15 30.12h13v.76h-13zM0 31.12h13v.76h-13zM15 31.12h13v.76h-13zM0 32.12h13v.76h-13zM15 32.12h13v.76h-13zM0 33.12h13v.76h-13zM15 33.12h13v.76h-13zM0 34.12h13v.76h-13zM15 34.12h13v.76h-13zM0 35.12h13v.76h-13zM15 35.12h13v.76h-13zM0 36.12h13v.76h-13zM15 36.12h13v.76h-13zM0 37.12h13v.76h-13zM15 37.12h13v.76h-13zM0 38.12h13v.76h-13zM15 38.12h13v.76h-13zM0 39.12h13v.76h-13zM15 39.12h13v.76h-13zM0 40.12h13v.76h-13zM15 40.12h13v.76h-13zM0 41.12h13v.76h-13zM15 41.12h13v.76h-13zM0 42.12h13v.76h-13zM15 42.12h13v.76h-13zM0 43.12h13v.76h-13zM15 43.12h13v.76h-13zM0 44.12h13v.76h-13zM15 44.12h13v.76h-13zM0 45.12h13v.76h-13zM15 45.12h13v.76h-13zM0 46.12h13v.76h-13zM15 46.12h13v.76h-13zM0 47.12h13v.76h-13zM15 47.12h13v.76h-13zM0 48.12h13v.76h-13zM15 48.12h13v.76h-13zM0 49.12h13v.76h-13zM15 49.12h13v.76h-13zM0 50.12h13v.76h-13zM15 50.12h13v.76h-13zM0 51.12h13v.76h-13zM15 51.12h13v.76h-13zM0 52.12h13v.76h-13zM15 52.12h13v.76h-13zM0 53.12h13v.76h-13zM15 53.12h13v.76h-13zM0 54.12h13v.76h-13zM15 54.12h13v.76h-13zM0 55.12h13v.76h-13zM15 55.12h13v.76h-13zM0 56.12h13v.76h-13zM15 56.12h13v.76h-13zM0 57.12h13v.76h-13zM15 57.12h13v.76h-13zM0 58.12h13v.76h-13zM15 58.12h13v.76h-13zM0 59.12h13v.76h-13zM15 59.12h13v.76h-13zM0 60.12h13v.76h-13zM15 60.12h13v.76h-13zM0 61.12h13v.76h-13zM15 61.12h13v.76h-13zM0 62.12h13v.76h-13zM15 62.12h13v.76h-13zM0 63.12h13v.76h-13zM15 63.12h13v.76h-13zM0 64.12h13v.76h-13zM15 64.12h13v.76h-13zM0 65.12h13v.76h-13zM15 65.12h13v.76h-13zM0 66.12h13v.76h-13zM15 66.12h13v.76h-13zM0 67.12h13v.76h-13zM15 67.12h13v.76h-13zM0 68.12h13v.76h-13zM15 68.12h13v.76h-13zM0 69.12h13v.76h-13zM15 69.12h13v.76h-13zM0 70.12h13v.76h-13zM15 70.12h13v.76h-13zM0 71.12h13v.76h-13zM15 71.12h13v.76h-13zM0 72.12h13v.76h-13zM15 72.12h13v.76h-13zM0 73.12h13v.76h-13zM15 73.12h13v.76h-13zM0 74.12h13v.76h-13zM15 74.12h13v.76h-13zM0 75.12h13v.76h-13zM15 75.12h13v.76h-13zM0 76.12h13v.76h-13zM15 76.12h13v.76h-13zM0 77.12h13v.76h-13zM15 77.12h13v.76h-13zM0 78.12h13v.76h-13zM15 78.12h13v.76h-13zM0 79.12h13v.76h-13zM15 79.12h13v.76h-13zM0 80.12h13v.76h-13zM15 80.12h13v.76h-13zM0 81.12h13v.76h-13zM15 81.12h13v.76h-13zM0 82.12h13v.76h-13zM15 82.12h13v.76h-13zM0 83.12h13v.76h-13zM15 83.12h13v.76h-13zM0 84.12h13v.76h-13zM15 84.12h13v.76h-13zM0 85.12h13v.76h-13zM15 85.12h13v.76h-13zM0 86.12h13v.76h-13zM15 86.12h13v.76h-13zM0 87.12h13v.76h-13zM15 87.12h13v.76h-13zM0 88.12h13v.76h-13zM15 88.12h13v.76h-13zM0 89.12h13v.76h-13zM15 89.12h13v.76h-13zM0 90.12h13v.76h-13zM15 90.12h13v.76h-13zM0 91.12h13v.76h-13z'/%3E%3Cpath fill='%233b86c8' fill-opacity='.75' d='M15 91.12h13v.76h-13zM0 92.12h13v.76h-13zM15 92.12h13v.76h-13zM0 93.12h13v.76h-13zM15 93.12h13v.76h-13zM0 94.12h13v.76h-13zM15 94.12h13v.76h-13zM0 95.12h13v.76h-13zM15 95.12h13v.76h-13zM0 96.12h13v.76h-13zM15 96.12h13v.76h-13zM0 97.12h13v.76h-13zM15 97.12h13v.76h-13zM0 98.12h13v.76h-13zM15 98.12h13v.76h-13zM0 99.12h13v.76h-13zM15 99.12h13v.76h-13zM0 100.12h13v.76h-13zM15 100.12h13v.76h-13zM0 101.12h13v.76h-13zM15 101.12h13v.76h-13zM0 102.12h13v.76h-13zM15 102.12h13v.76h-13zM0 103.12h13v.76h-13zM15 103.12h13v.76h-13zM0 104.12h13v.76h-13zM15 104.12h13v.76h-13zM0 105.12h13v.76h-13zM15 105.12h13v.76h-13zM0 106.12h13v.76h-13zM15 106.12h13v.76h-13zM0 107.12h13v.76h-13zM15 107.12h13v.76h-13zM0 108.12h13v.76h-13zM15 108.12h13v.76h-13zM0 109.12h13v.76h-13zM15 109.12h13v.76h-13zM0 110.12h13v.76h-13zM15 110.12h13v.76h-13zM0 111.12h13v.76h-13zM15 111.12h13v.76h-13zM0 112.12h13v.76h-13zM15 112.12h13v.76h-13zM0 113.12h13v.76h-13zM15 113.12h13v.76h-13zM0 114.12h13v.76h-13z'/%3E%3Cpath fill='%232f9e62' fill-opacity='.75' d='M15 114.12h13v.76h-13zM0 115.12h13v.76h-13zM15 115.12h13v.76h-13zM0 116.12h13v.76h-13zM15 116.12h13v.76h-13zM0 117.12h13v.76h-13zM15 117.12h13v.76h-13zM0 118.12h13v.76h-13zM15 118.12h13v.76h-13zM0 119.12h13v.76h-13zM15 119.12h13v.76h-13zM0 120.12h13v.76h-13z'/%3E%3Cpath fill='%23dfe3dc' fill-opacity='.75' d='M15 120.12h13v.76h-13zM0 121.12h13v.76h-13zM15 121.12h13v.76h-13zM0 122.12h13v.76h-13zM15 122.12h13v.76h-13zM0 123.12h13v.76h-13zM15 123.12h13v.76h-13zM0 124.12h13v.76h-13zM15 124.12h13v.76h-13zM0 125.12h13v.76h-13zM15 125.12h13v.76h-13zM0 126.12h13v.76h-13zM15 126.12h13v.76h-13zM0 127.12h13v.76h-13zM15 127.12h13v.76h-13zM0 128.12h13v.76h-13zM15 128.12h13v.76h-13zM0 129.12h13v.76h-13zM15 129.12h13v.76h-13zM0 130.12h13v.76h-13zM15 130.12h13v.76h-13zM0 131.12h13v.76h-13zM15 131.12h13v.76h-13zM0 132.12h13v.76h-13zM15 132.12h13v.76h-13zM0 133.12h13v.76h-13zM15 133.12h13v.76h-13zM0 134.12h13v.76h-13zM15 134.12h13v.76h-13zM0 135.12h13v.76h-13zM15 135.12h13v.76h-13zM0 136.12h13v.76h-13zM15 136.12h13v.76h-13zM0 137.12h13v.76h-13zM15 137.12h13v.76h-13zM0 138.12h13v.76h-13zM15 138.12h13v.76h-13zM0 139.12h13v.76h-13zM15 139.12h13v.76h-13zM0 140.12h13v.76h-13zM15 140.12h13v.76h-13zM0 141.12h13v.76h-13zM15 141.12h13v.76h-13zM0 142.12h13v.76h-13zM15 142.12h13v.76h-13zM0 143.12h13v.76h-13zM15 143.12h13v.76h-13zM0 144.12h13v.76h-13zM15 144.12h13v.76h-13zM0 145.12h13v.76h-13zM15 145.12h13v.76h-13zM0 146.12h13v.76h-13zM15 146.12h13v.76h-13zM0 147.12h13v.76h-13zM15 147.12h13v.76h-13zM0 148.12h13v.76h-13zM15 148.12h13v.76h-13zM0 149.12h13v.76h-13zM15 149.12h13v.76h-13zM0 150.12h13v.76h-13zM15 150.12h13v.76h-13zM0 151.12h13v.76h-13zM15 151.12h13v.76h-13zM0 152.12h13v.76h-13zM15 152.12h13v.76h-13zM0 153.12h13v.76h-13zM15 153.12h13v.76h-13zM0 154.12h13v.76h-13zM15 154.12h13v.76h-13zM0 155.12h13v.76h-13zM15 155.12h13v.76h-13z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+section { position: relative; margin-top: 48px; }
+h2 { font-family: var(--sans); font-weight: 700; font-size: 1.6rem; line-height: 1.2; color: var(--head); margin: 0 0 12px; }
+h2::before { content: ""; position: absolute; left: -61px; top: 1px; width: 26px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='white' stroke='%2322302f' stroke-width='4'/%3E%3C/svg%3E") center/contain no-repeat; }
+h3 { font-family: var(--sans); font-weight: 600; font-size: 1.15rem; line-height: 1.3; margin: 32px 0 6px; position: relative; color: var(--ink); }
+h3::before { content: ""; position: absolute; left: -54px; top: 3px; width: 16px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='7' fill='%23e39a1f' stroke='%2322302f' stroke-width='4'/%3E%3C/svg%3E") center/contain no-repeat; }
+p { margin: 0 0 14px; }
+.figure-line { font-family: var(--sans); margin: 4px 0 10px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.figure-line b { font-weight: 700; font-size: 2rem; line-height: 1; color: var(--head); }
+.figure-line.clay b { color: var(--clay); }
+.figure-line b .and { font-size: inherit; color: var(--muted); font-weight: 600; }
+.figure-line > span { font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+ul.plain { margin: 0 0 14px; padding-left: 1.1em; }
+ul.plain li { margin: 6px 0; }
+.wide { margin: 18px 0 8px; }
+.wide img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.wide.chart a { display: block; cursor: zoom-in; }
+table.fares td:first-child { font-weight: 600; }
+.dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.45em; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 0.92rem; margin: 8px 0 16px; }
+th, td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); }
+td.num, th.num { text-align: right; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+table.compare td:first-child { font-weight: 600; }
+table.compare td:last-child { font-weight: 600; min-width: 8.5em; }
+ul.refs { font-size: 0.92em; }
+.takeaway { border-left: 4px solid var(--head); padding: 10px 14px 10px 16px; background: #eef2ea; }
+.takeaway b { font-family: var(--sans); color: var(--head); }
+.note { border-left: 4px solid var(--b0); padding: 8px 16px 8px 16px; background: #f8f5ea; font-size: 0.95em; }
+.note b { font-family: var(--sans); }
+.terminus { max-width: none; margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- Chart pop-out: a click opens the chart over the page, a click or Esc closes it ---------- */
+#zoom { position: fixed; inset: 0; z-index: 50; background: rgba(20, 24, 32, 0.82); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+#zoom.on { display: flex; }
+#zoom img { max-width: 100%; max-height: 100%; background: #fff; border-radius: 4px; box-shadow: 0 6px 30px rgba(0,0,0,0.5); }
+#zoom .close { position: absolute; top: 14px; right: 18px; font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: #fff; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .opening { grid-template-columns: 1fr; gap: 28px; padding-top: 32px; }
+  .opening h1 { font-size: 2.4rem; }
+  .lead { max-width: 520px; }
+  .line-inner { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .opening, .line { padding-left: 16px; padding-right: 16px; }
+  .line-inner { padding-left: 36px; }
+  .line-inner::before { left: 0; width: 18px;  }
+  h2::before { left: -36px; width: 22px; }
+  h3::before { left: -35px; }
+  table { font-size: 0.85rem; }
+  th, td { padding-right: 10px; }
+}
+
+/* ---------- PDF and printing ---------- */
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+@media print {
+  #zoom { display: none !important; }
+  body { font-size: 10pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: var(--ink); text-decoration: none; }
+  .opening { grid-template-columns: minmax(0, 1fr) 68mm; gap: 7mm; padding: 0 0 1mm; max-width: none; }
+  .opening h1 { font-size: 22pt; margin-bottom: 1mm; }
+  .subtitle { font-size: 12pt; margin-bottom: 3mm; }
+  .standfirst { font-size: 10.5pt; line-height: 1.38; margin-bottom: 2mm; }
+  .byline { margin-bottom: 0; }
+  .links { font-size: 9pt; }
+  .links li { margin: 0; }
+  .web-link { display: none; }
+  .pdf-link { display: list-item; }
+  .line { padding: 0; max-width: none; }
+  .line-inner { max-width: none; margin-left: 0; }
+  section { margin-top: 2.5mm; }
+  p, ul.plain li { orphans: 3; widows: 3; }
+  p { margin-bottom: 2mm; }
+  h2 { font-size: 15pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin-top: 4mm; break-after: avoid; }
+  .figure-line { break-inside: avoid; }
+  .figure-line b { font-size: 17pt; }
+  .figure-line > span { font-size: 9pt; }
+  .wide { margin: 2mm 0 2mm; break-inside: avoid; }
+  .wide img { width: auto; max-width: 100%; max-height: 55mm; }
+  .wide.chart img { max-height: 58mm; }
+  .wide.chart img[src*="forecasttests"] { max-height: 105mm; }
+  .wide.chart img[src*="assumptions"] { max-height: 78mm; }
+  .wide.chart img[src*="ticket"], .wide.chart img[src*="modelmisses"] { max-height: 42mm; }
+  .figure-line { break-after: avoid; }
+  figcaption { font-size: 8pt; margin-top: 1mm; }
+  .takeaway, .note { padding: 2mm 4mm 2mm 4mm; }
+  table { break-inside: avoid; font-size: 8pt; margin: 1mm 0 2mm; }
+  table.list { break-inside: avoid; }
+  tr { break-inside: avoid; }
+  tr:first-child { break-after: avoid; }
+  .table-wrap { overflow: visible; }
+  th, td { padding: 0.6mm 4mm 0.6mm 0; }
+  ul.plain li { margin: 1mm 0; }
+  .terminus { margin-top: 1.5mm; padding-top: 1mm; font-size: 7.5pt; line-height: 1.25; }
+  .links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; color: var(--muted); }
+}
+</style>
+</head>
+<body>
+
+<header class="opening">
+  <div>
+    <h1>What fare would a new KL to JB train need?</h1>
+    <p class="subtitle">An open financial model for KL to JB train fares, with demand forecasts from statistical and machine learning models.</p>
+    <p class="standfirst">Suppose Hyundai Rotem and CRRC both bid to supply new trains for the line between Kuala Lumpur and Johor Bahru. To earn a 5% profit, the service would need an average fare of about RM57 with one and RM53 with the other. That gap is smaller than the uncertainty. What happens to the fare after the trains are bought matters more.</p>
+    <p class="byline">Lik Ren Tai, December 2026</p>
+    <ul class="links">
+      <li class="web-link"><a href="index.html">Open the interactive page</a></li>
+      <li class="pdf-link"><a href="https://likrentai.github.io/etsofm/">Open the interactive page</a></li>
+      <li class="web-link"><a href="feasibility-study.pdf">Download this feasibility study as a PDF</a></li>
+    </ul>
+  </div>
+  <figure class="lead">
+    <img src="images/lead.jpg" width="1280" height="720" alt="Three model trains side by side at JB Sentral with their seats visible. Seats are purple, orange, blue and green by what the ticket pays for. Signals beside all three show green">
+    <figcaption>Three bids, each at its own fare. Every seat is coloured by what its ticket pays for: purple for the train, orange for running it, blue for stations, sales and management, green for profit. The seats beside the text show the same for the CRRC bid.</figcaption>
+  </figure>
+</header>
+
+<main class="line">
+<div class="line-inner">
+
+<section>
+  <p class="note"><b>A feasibility study with hypothetical bids.</b> It asks what it would take. Neither Hyundai Rotem nor CRRC has made a bid for this study or taken part in it. Their prices are estimates from public contracts, and the study does not judge the quality of any train. This is a hobby project, made for education and learning. It is not financial advice, and it has no connection to KTMB or to either company.</p>
+</section>
+
+<section>
+  <h2>The question</h2>
+  <p>Since 12 December 2025, KTMB's Electric Train Service (ETS) has run between KL Sentral and JB Sentral, <a href="https://www.malaymail.com/news/malaysia/2025/12/11/kl-to-jb-in-45-hours-malaysias-long-awaited-electric-train-debuts-on-preview-run/201507">with fares from RM82</a>. In its first full year the line sold the equivalent of 1.43 million journeys over the whole 369 km, and the trains were often close to full. So the question is: <b>if Hyundai Rotem and CRRC both bid for this line today, what fare would each train need?</b></p>
+  <p>The two companies were chosen because <a href="https://paultan.org/2025/06/06/ktmb-gains-2-new-ets-train-sets-operational-in-2026/">ETS already runs trains from both</a>. Hyundai Rotem built the first generation with Mitsubishi Electric, and CRRC built the later ones. A third case is the CRRC train again, leased instead of bought, because the government is <a href="https://cj.my/164341/ktmb-train-lease-is-still-not-final-with-cabinet-paper-due-in-2027/">studying such a lease</a>.</p>
+  <p>The idea came from another new line in Johor Bahru. When the fares of the RTS Link to Singapore were announced, the operator said they rest on <a href="https://theedgemalaysia.com/node/830729">ridership studies and financial modelling</a>. The announcement did not show the assumptions behind them. This study does the opposite: <b>every assumption is listed, with its source or with the word "assumption" beside it.</b></p>
+</section>
+
+<section>
+  <h2>The answer in short</h2>
+  <div class="figure-line"><b>RM57 <span class="and">and</span> RM53</b><span>average fare of 2027 for a 5% profit with the Hyundai Rotem train and with the CRRC train</span></div>
+  <p>These are averages over all ticket types for the full trip, in the central scenario. The fare then rises with inflation every year, and the profit is counted over 2027 to 2040 together.</p>
+  <div class="table-wrap"><table class="fares">
+    <tr><th>Fare of 2027, central scenario</th><th class="num">Break-even</th><th class="num">5% profit</th><th class="num">10% profit</th><th class="num">5% profit, if KTMB also paid for the track</th></tr>
+    <tr><td><span class="dot" style="background:#005f73"></span>Hyundai Rotem</td><td class="num">RM54</td><td class="num"><b>RM57</b></td><td class="num">RM60</td><td class="num">RM69</td></tr>
+    <tr><td><span class="dot" style="background:#bb3e03"></span>CRRC</td><td class="num">RM50</td><td class="num"><b>RM53</b></td><td class="num">RM56</td><td class="num">RM64</td></tr>
+    <tr><td><span class="dot" style="background:#8a8a8a"></span>CRRC, lease</td><td class="num">RM62</td><td class="num"><b>RM65</b></td><td class="num">RM68</td><td class="num">RM80</td></tr>
+  </table></div>
+  <p class="takeaway"><b>The takeaway.</b> Under these assumptions the line can pay for new trains, and neither bid is a clear winner. Three things decide more than the maker of the train: whether the fare may follow inflation, the terms of the loan, and whether leased trains can be handed back.</p>
+</section>
+
+<section>
+  <h2>Our way of financial modelling</h2>
+  <ul class="plain">
+    <li><b>Demand forecast.</b> Statistical and machine learning models, tested on real ticket sales.</li>
+    <li><b>Costs.</b> Buying with a loan or leasing, then maintenance, electricity, crew, stations, sales and management.</li>
+    <li><b>Scenarios.</b> Low, central, high and disrupted demand, and tests of the assumptions.</li>
+    <li><b>Fare.</b> The lowest fare that reaches the profit target.</li>
+  </ul>
+  <p>The steps form a loop. A lower fare brings more passengers, more passengers need more trains, and more trains cost more. The model therefore searches for the fare, the passengers and the number of trains together.</p>
+</section>
+
+<section>
+  <h2>Step 1: How many people will travel?</h2>
+
+  <h3>The trains are nearly full, so sales are not demand</h3>
+  <div class="figure-line"><b>89%</b><span>of the seats at the JB end are filled on a typical day (estimate)</span></div>
+  <p>On 48% of the days at least nine in ten seats were taken. When a train is full, ticket sales show the number of seats and not the number of people who wanted one. School holidays in Singapore are the strongest driver in the calendar: they go with 34% more trips (95% range 26 to 44%), against 8% (1 to 16%) for Malaysian school holidays.</p>
+
+  <h3>Five models, twelve tests</h3>
+  <div class="figure-line"><b>194 <span class="and">against</span> 272</b><span>trips a day: average miss of the best model, and of simply repeating the last known week</span></div>
+  <p>Five models forecast the daily trips between KL Sentral and JB Sentral four weeks ahead, at 12 dates in 2026. Each saw only the days before its date. The older line from KL to Butterworth and four other ETS lines served as teachers, because JB had only one year of data.</p>
+  <figure class="wide chart">
+    <a href="images/forecasttests.png" title="Enlarge the chart"><img src="images/forecasttests.png" width="1560" height="1520" alt="Three line charts of daily trips with forecasts by five models from 30 July, 22 October and 3 December 2026. The forecasts follow the weekly rhythm in August and November. In December the actual trips stay above almost all forecasts"></a>
+    <figcaption>Three of the twelve tests. Every forecast starts at the dotted line. <span class="web-link">Click a chart to enlarge it; click again or press Esc to close.</span></figcaption>
+  </figure>
+  <figure class="wide chart">
+    <a href="images/modelmisses.png" title="Enlarge the chart"><img src="images/modelmisses.png" width="1560" height="580" alt="Average miss a day: SARIMAX 194 trips, LightGBM 197, LSTM 198, Chronos-2 237, seasonal naive 272"></a>
+    <figcaption>SARIMAX is a statistical model. LightGBM, LSTM and Chronos-2 are machine learning models. Seasonal naive repeats the last known week.</figcaption>
+  </figure>
+  <p>SARIMAX, a statistical model, won by the rule fixed before the run. The machine learning models LightGBM and LSTM were practically level with it, and twelve overlapping tests cannot separate the three. All five were too low for December 2026, when the Singapore holidays filled the trains.</p>
+  <figure class="wide chart">
+    <a href="images/forecast2027.png" title="Enlarge the chart"><img src="images/forecast2027.png" width="1560" height="740" alt="Ticket sales of 2026 and the SARIMAX forecast for 2027 with a band. The forecast lies mostly between 1,600 and 2,000 trips a day"></a>
+    <figcaption>The band comes from the four-week tests. For a whole year, the real uncertainty is larger.</figcaption>
+  </figure>
+  <p>For 2027 the model expects about 5% more tickets sold than in 2026. It has seen only one year of this line and knows nothing about the RTS Link.</p>
+
+  <h3>Four paths to 2040</h3>
+  <div class="figure-line"><b>1.6 to 4.8 million</b><span>full trips wanted in 2040, depending on the scenario</span></div>
+  <p>No model can learn the year 2040 from one year of data. The paths therefore start from the sales of 2026, add an estimate of the people who found no seat (2, 11 or 27%), and then follow <b>growth assumptions, not machine learning</b>. In the disrupted scenario, demand grows along the central path until a high-speed line between KL and Singapore opens in 2036 and takes 40% of the trips. That is a what-if: in early 2026 the government <a href="https://www.thestar.com.my/news/nation/2026/02/28/on-track-for-the-future-with-rts-hsr-and-ecrl">had not reached a conclusion</a> on such a line.</p>
+  <figure class="wide chart">
+    <a href="images/demandpaths.png" title="Enlarge the chart"><img src="images/demandpaths.png" width="1560" height="740" alt="Four demand paths from 2026 to 2040 in million full trips: high reaches 4.8, central 2.7, low 1.7, disrupted falls from 2.3 to 1.4 in 2036 and reaches 1.6. A dotted line marks the seats of the 2027 timetable at 2.1"></a>
+    <figcaption>One full trip is one person over the whole 369 km. Someone who travels half the way counts as half.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Step 2: What do the trains cost?</h2>
+
+  <h3>The price of a train</h3>
+  <div class="figure-line"><b>RM60m <span class="and">and</span> RM48m</b><span>estimated price of a six-car train from Hyundai Rotem and from CRRC</span></div>
+  <p>No bid for this line is public, so recent contracts are the best evidence. Each was divided by its number of cars, changed into ringgit and raised to prices of 2027. Each company has only one close match, so both prices are uncertain. The faster trains only mark the upper end, because ETS runs at 140 to 160 km/h.</p>
+  <div class="table-wrap"><table class="list">
+    <tr><th>Contract</th><th class="num">Signed</th><th class="num">Cars</th><th class="num">Top speed</th><th class="num">Six cars, prices of 2027</th></tr>
+    <tr><td><span class="dot" style="background:#005f73"></span>Hyundai Rotem, <a href="https://railway-technology.com/news/hyundai-rotem-tanzania">Tanzania</a></td><td class="num">2021</td><td class="num">80</td><td class="num">160 km/h</td><td class="num"><b>RM60m</b></td></tr>
+    <tr><td><span class="dot" style="background:#005f73"></span>Hyundai Rotem, <a href="https://www.korea.net/NewsFocus/Sci-Tech/view?articleId=253361">Uzbekistan</a> (with 42 months of maintenance)</td><td class="num">2024</td><td class="num">42</td><td class="num">250 km/h</td><td class="num">RM130m</td></tr>
+    <tr><td><span class="dot" style="background:#005f73"></span>Hyundai Rotem, <a href="https://www.etoday.co.kr/news/view/2662831">Korail EMU-260</a></td><td class="num">2026</td><td class="num">108</td><td class="num">260 km/h</td><td class="num">RM97m</td></tr>
+    <tr><td><span class="dot" style="background:#bb3e03"></span>CRRC, <a href="https://railwaygazette.com/traction-and-rolling-stock/long-distance-trainset-for-malaysia-unveiled/66732.article">KTMB ETS3</a></td><td class="num">2020</td><td class="num">60</td><td class="num">160 km/h</td><td class="num"><b>RM48m</b></td></tr>
+    <tr><td><span class="dot" style="background:#bb3e03"></span>CRRC, <a href="https://mgsi.gov.rs/en/node/29241">Serbia</a></td><td class="num">2023</td><td class="num">20</td><td class="num">200 km/h</td><td class="num">RM79m</td></tr>
+  </table></div>
+  <p>The lease follows the plan announced in 2024: <a href="https://paultan.org/2024/08/16/malaysia-to-lease-62-train-sets-from-china-for-rm10-7b-30-year-instalment-plan-maintenance-covered-loke/">62 trains for RM10.7 billion over 30 years</a>, maintenance included, or about RM8.1 million a year for six cars. The plan has since shrunk to 42 trains without a new price, and the original one included some diesel trains. The lease is therefore only a rough comparison.</p>
+
+  <h3>What a ticket pays for</h3>
+  <div class="figure-line"><b>RM29</b><span>of the fare goes to maintenance, electricity and crew, with either bought train</span></div>
+  <p>The Hyundai Rotem train costs 25% more to buy, but its fare is only about 6% higher. Buying the train takes RM14 or RM11 of the ticket. Most of the rest is the same for both, because no public figures show that one of them is cheaper to run.</p>
+  <figure class="wide chart">
+    <a href="images/ticket.png" title="Enlarge the chart"><img src="images/ticket.png" width="1560" height="540" alt="Stacked bars. Hyundai Rotem RM57: 14 for buying, 29 for running, 11 for stations, sales and management, the rest profit. CRRC RM53: 11, 29, 10. CRRC lease RM65: 31, 18, 12"></a>
+    <figcaption>Central scenario at the fare for a 5% profit. The lease includes maintenance, so its purple part is larger and its orange part smaller.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Step 3: The fare in four scenarios</h2>
+  <div class="figure-line"><b>RM55 to 60 <span class="and">and</span> RM52 to 56</b><span>the range of the 5% fare across the scenarios, for Hyundai Rotem and for CRRC</span></div>
+  <p>Demand changes the fare less than one might expect. When more people travel, the service needs more trains and more crew, so the cost of one trip stays similar. The CRRC fare is the lower one in every scenario, by RM3 to RM4.</p>
+  <figure class="wide chart">
+    <a href="images/fares.png" title="Enlarge the chart"><img src="images/fares.png" width="1560" height="780" alt="Bars of the fare needed for a 5% profit. Low: 58, 55, 70. Central: 57, 53, 65. High: 55, 52, 63. Disrupted: 60, 56, 72, for Hyundai Rotem, CRRC and the CRRC lease. A dotted line marks today's average fare of about RM90"></a>
+    <figcaption>Black lines run from break-even to a 10% profit. The track is not included.</figcaption>
+  </figure>
+  <p>All these fares lie below the RM90 assumed for today. At RM90 the model shows a profit of 39% and 43% for the bought trains. <b>That is high for a railway, and it suggests that some real costs are missing or too low.</b> The RM90 itself is an observation of ticket prices by the author. The real average after discounts is not known.</p>
+</section>
+
+<section>
+  <h2>How firm are these fares?</h2>
+
+  <h3>Single assumptions matter more than the maker</h3>
+  <div class="figure-line"><b>RM3 <span class="and">against</span> RM10 to 19</b><span>gap between the two bids, and how far each of the three largest assumptions can move a fare</span></div>
+  <p>Maintenance, the number of journeys a train makes in a day, and the price of the train move the fare most. No single assumption lifts a bought train above RM72. If every cost were at its high value at once, the fares would be RM142 and RM126, far above today's. If every cost were low, they would be RM33 and RM30.</p>
+  <figure class="wide chart">
+    <a href="images/assumptions.png" title="Enlarge the chart"><img src="images/assumptions.png" width="1560" height="1060" alt="Range bars for nine assumptions and two bids. Maintenance moves the fare from 50 to 69 for Hyundai Rotem and from 47 to 65 for CRRC. Journeys a day 57 to 72 and 53 to 66. Price of a train 54 to 68 and 50 to 60. The interest rate moves it least"></a>
+    <figcaption>Each item goes from its low to its high value while the others stay at the central one. Dotted lines: the central fares.</figcaption>
+  </figure>
+
+  <h3>A cheap loan can turn the order around</h3>
+  <div class="figure-line"><b>RM48 <span class="and">and</span> RM56</b><span>fares for Hyundai Rotem and CRRC with export bank loans on the terms of past projects</span></div>
+  <p>State export banks often support a bid. Korea's development fund was to lend for the trains of Uzbekistan at <a href="https://www.railvolution.net/news/hyundai-rotem-will-deliver-hsts-to-uzbekistan">0.1% over 35 years</a>, and China's Eximbank lent for the East Coast Rail Link at <a href="https://china.aiddata.org/projects/85858">3.25% over 20 years</a>. On those terms the Hyundai Rotem train would need the lower fare. Malaysia may not be offered either loan, which is why the main case gives both bids the same one: 4% over 30 years.</p>
+</section>
+
+<section>
+  <h2>What if the fare is frozen?</h2>
+  <div class="figure-line"><b>5% profit <span class="and">to</span> 14% loss</b><span>Hyundai Rotem, 2027 to 2040, if the fare of 2027 is never raised (CRRC: 13% loss)</span></div>
+  <p>This happens in practice: <a href="https://view.asiae.co.kr/en/article/2026071616482534783">Korea's high-speed rail fares were frozen for 15 years</a>. A frozen fare becomes cheaper every year compared with other prices. More people travel, more trains are needed, and each ticket pays for less. With prices rising by 2.5% a year, all three bids slide into a loss of RM364 to 405 million over 14 years. If the fare catches up every five years, they just about break even.</p>
+  <figure class="wide chart">
+    <a href="images/frozen.png" title="Enlarge the chart"><img src="images/frozen.png" width="1560" height="660" alt="Three line charts of the money left over each year. With yearly rises all bids end above zero. With a rise every five years they end near zero or a little above it. With a frozen fare the money left over falls to minus 71, minus 61 and minus 47 million ringgit in 2040"></a>
+    <figcaption>Each bid starts with the fare that should bring a 5% profit. The number marks the year 2040.</figcaption>
+  </figure>
+  <figure class="wide shot">
+    <img src="images/frozenshot.jpg" width="1600" height="760" alt="The three model trains in 2040 with a frozen fare. Signals show red, and labels show losses of 71, 61 and 47 million ringgit">
+    <figcaption>The same test on the interactive page, in 2040. Every bid needs about 45 to 65 more seats than it sells.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Which bid survives a bad surprise better?</h2>
+  <div class="figure-line"><b>RM13m <span class="and">against</span> RM44m</b><span>loss in 2036 with a bought train, and with the lease, when a high-speed line opens</span></div>
+  <p>KTMB plans for the central scenario, buys the trains and sets the fare. Then the new line opens in 2036 and takes 40% of the trips. Trains that are no longer needed must still be paid for.</p>
+  <div class="table-wrap"><table class="list">
+    <tr><th>At each bid's own fare</th><th class="num"><span class="dot" style="background:#005f73"></span>Hyundai Rotem</th><th class="num"><span class="dot" style="background:#bb3e03"></span>CRRC</th><th class="num"><span class="dot" style="background:#8a8a8a"></span>CRRC, lease</th><th class="num">Lease, trains can be handed back</th></tr>
+    <tr><td>Trains paid for and needed in 2036</td><td class="num">14 and 10</td><td class="num">15 and 10</td><td class="num">14 and 9</td><td class="num">9 and 9</td></tr>
+    <tr><td>Left over in 2036</td><td class="num">-RM13m</td><td class="num">-RM13m</td><td class="num">-RM44m</td><td class="num">+RM6m</td></tr>
+    <tr><td>Left over, 2036 to 2040 together</td><td class="num">-RM47m</td><td class="num">-RM44m</td><td class="num">-RM183m</td><td class="num">+RM30m</td></tr>
+    <tr><td>Loan still owed when the line opens</td><td class="num">RM698m</td><td class="num">RM609m</td><td class="num">none</td><td class="num">none</td></tr>
+    <tr><td>Fare rise to break even again, on top of inflation</td><td class="num">10%</td><td class="num">8%</td><td class="num">53%</td><td class="num">none</td></tr>
+  </table></div>
+  <figure class="wide chart">
+    <a href="images/surprise.png" title="Enlarge the chart"><img src="images/surprise.png" width="1560" height="760" alt="Money left over each year from 2027 to 2040. After 2035 both bought trains fall to about minus 13 million ringgit, the lease to minus 44 million. The lease with return stays near or above zero"></a>
+    <figcaption>The two bought trains react almost alike. For the lease, one clause of the contract makes the difference.</figcaption>
+  </figure>
+  <p>The two bought trains survive about equally well. The lease is the most exposed case, or the safest one if trains can be handed back. The public plan does not say whether that would be allowed. In reality, spare trains could also move to another ETS line, which would make every loss smaller.</p>
+</section>
+
+<section>
+  <h2>What this model is, and is not</h2>
+  <p>It is a fare and cost model for a feasibility study, a simple kind of project finance model. Finance specialists often expect three linked statements: income, balance sheet and cash flow. This study has a yearly cash flow for each bid, but not all three, because it looks at one train service and not at a whole company. Taxes, other income and the rest of KTMB's accounts are left out.</p>
+</section>
+
+<section>
+  <h2>Limits</h2>
+  <ul class="plain">
+    <li><b>One year of data.</b> The line opened in December 2025. Holidays, growth and timetable changes cannot be fully separated.</li>
+    <li><b>A big step in passengers.</b> At RM53 to RM57 the model expects about 2.5 million full trips in 2027, over 70% more than were sold in 2026. Much of this follows from the lower fare, and no data from this line show such a reaction. The fare itself is less sensitive: with weak or strong reactions it moves by about RM1.</li>
+    <li><b>All trains are there from the first day.</b> Real orders take years. ETS3 was ordered in 2020 and <a href="https://railwaygazette.com/traction-and-rolling-stock/long-distance-trainset-for-malaysia-unveiled/66732.article">its deliveries were planned up to August 2025</a>.</li>
+    <li><b>Few comparable contracts.</b> Each price rests on one close match, in another year and under other terms.</li>
+    <li><b>Costs that are not public.</b> Maintenance, stations, sales and management are assumptions. The high profit at today's fare is a sign that some costs are missing.</li>
+    <li><b>The same train in most respects.</b> Both bids have 312 seats and equal running costs. Differences in quality, comfort, reliability or lifetime are not part of the study.</li>
+    <li><b>Scenarios are not forecasts.</b> They show what follows from each set of assumptions, and not how likely it is.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Every assumption</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>Item</th><th class="num">Low</th><th class="num">Central</th><th class="num">High</th><th>What guided it</th></tr>
+    <tr><td>Hyundai Rotem train, six cars</td><td class="num">RM51m</td><td class="num">RM60m</td><td class="num">RM97m</td><td>Contracts above</td></tr>
+    <tr><td>CRRC train, six cars</td><td class="num">RM40m</td><td class="num">RM48m</td><td class="num">RM72m</td><td>Contracts above</td></tr>
+    <tr><td>Interest, loan over 30 years</td><td class="num">3.25%</td><td class="num">4%</td><td class="num">5%</td><td>Malaysian 10-year government bond: 3.87% in December 2026</td></tr>
+    <tr><td>Lease, a train a year</td><td class="num"></td><td class="num">RM8.1m</td><td class="num"></td><td>Plan of 2024; the same amount every year is an assumption</td></tr>
+    <tr><td>Maintenance, a train a year</td><td class="num">RM1.5m</td><td class="num">RM2.5m</td><td class="num">RM4.5m</td><td><b>Assumption.</b> KTMB needs <a href="https://paultan.org/2024/03/08/rm257-million-required-to-maintain-ktmb-assets-phase-1-train-track-upgrading-to-be-complete-q2-2024">RM114m a year</a> for all its rolling stock</td></tr>
+    <tr><td>Electricity, kWh for a seat over 1 km</td><td class="num">0.030</td><td class="num">0.037</td><td class="num">0.045</td><td>Nordic trains: about 0.028 to 0.049 (Andersson and Lukaszewicz 2006)</td></tr>
+    <tr><td>Electricity price, a kWh</td><td class="num">RM0.45</td><td class="num">RM0.55</td><td class="num">RM0.65</td><td><b>Assumption</b> around the Malaysian base tariff of RM0.4562</td></tr>
+    <tr><td>Crew for one journey</td><td class="num">4</td><td class="num">6</td><td class="num">8</td><td><b>Assumption.</b> Pay from KTMB's staff costs of 2015, raised by 3% a year</td></tr>
+    <tr><td>Stations, sales, management</td><td class="num">15%</td><td class="num">25%</td><td class="num">35%</td><td><b>Assumption</b>, on top of the other costs. The weakest number</td></tr>
+    <tr><td>Seats filled, yearly average</td><td class="num">85%</td><td class="num">80%</td><td class="num">75%</td><td><b>Assumption.</b> 2026: 1.43 million full trips on about 1.79 million seats</td></tr>
+    <tr><td>Journeys a train a day</td><td class="num">3</td><td class="num">3</td><td class="num">2</td><td><b>Assumption.</b> One journey takes about 4 hours 20 minutes; 15% spare trains</td></tr>
+    <tr><td>Average fare today</td><td class="num">RM80</td><td class="num">RM90</td><td class="num">RM100</td><td><b>Assumption</b> from observed ticket prices</td></tr>
+    <tr><td>Trips lost when the fare rises by 1%</td><td class="num">0.3%</td><td class="num">0.7%</td><td class="num">1.2%</td><td>Studies of intercity rail (Dong et al. 2012; Wardman and Shires 2003)</td></tr>
+    <tr><td>Inflation, a year</td><td class="num">1.5%</td><td class="num">2.5%</td><td class="num">3.5%</td><td>Malaysia 2021 to 2025: 1.4 to 3.4%</td></tr>
+    <tr><td>Extra trips for 1% economic growth</td><td class="num">0.4%</td><td class="num">0.7%</td><td class="num">1.0%</td><td>KL to Ipoh, a settled line, grew 2.8% a year from 2023 to 2026</td></tr>
+    <tr><td>Economic growth to 2030, then after</td><td class="num">3.5, 2.5%</td><td class="num">4.5, 3.5%</td><td class="num">5.5, 4.5%</td><td>Government target to 2030: 4.5 to 5.5%; one point slower after is an assumption</td></tr>
+    <tr><td>Gain as the line becomes known</td><td class="num">0%</td><td class="num">10%</td><td class="num">25%</td><td><b>Assumption</b>, spread over 2027 to 2029</td></tr>
+    <tr><td>Gain from the RTS Link</td><td class="num">0%</td><td class="num">5%</td><td class="num">10%</td><td><b>Assumption</b></td></tr>
+  </table></div>
+  <p>Fares, wages, electricity, maintenance and the price of later trains rise with inflation. Loan payments and the lease stay the same. The track is left out of the main fare because a state company, the Railway Assets Corporation, is responsible for it. If KTMB had to pay, it would be about RM32 million a year.</p>
+</section>
+
+<section>
+  <h2>The interactive page</h2>
+  <p>On the page "Two trains, one track" the three bids run side by side between KL and JB. Each has 312 seats, and a flag marks the seat at which its costs are covered. At its own fare, every bid needs about 229 or 230 seats and sells about 242. Visitors can charge all three the same fare, freeze the fare, or open the high-speed line, and see which signals turn red.</p>
+</section>
+
+<section>
+  <h2>The data</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>What</th><th>Source</th><th>Used for</th></tr>
+    <tr><td>Hourly ETS trips between stations, October 2020 to December 2026</td><td><a href="https://data.gov.my/data-catalogue/ridership_od_ets">data.gov.my</a>, KTMB, CC BY 4.0</td><td>Forecasts, demand</td></tr>
+    <tr><td>Train contracts</td><td>Company, ministry and press reports linked above</td><td>Price of a train</td></tr>
+    <tr><td>Exchange rates, 31 December 2026</td><td>Bank Negara Malaysia</td><td>Price of a train</td></tr>
+    <tr><td>Maintenance costs of KTMB</td><td>Ministry of Transport, reported in March 2024</td><td>Maintenance, track</td></tr>
+    <tr><td>Railway line and coast</td><td>Natural Earth</td><td>Map on the interactive page</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Ten notebooks</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>Notebook</th><th>What it does</th></tr>
+    <tr><td>00datacheck</td><td>Checks the ridership data and whether KL to Butterworth can teach KL to JB.</td></tr>
+    <tr><td>01drivers</td><td>Measures how full the trains are and what moves the number of trips.</td></tr>
+    <tr><td>02fivemodels</td><td>Tests five forecasting models at 12 dates.</td></tr>
+    <tr><td>03scenarios</td><td>Estimates the people without a seat and draws four demand paths to 2040.</td></tr>
+    <tr><td>04costs</td><td>Puts a price on each bid and on the whole service.</td></tr>
+    <tr><td>05fares</td><td>Finds the fares and tests the frozen fare and the high-speed line.</td></tr>
+    <tr><td>06webdata</td><td>Turns money into seats for the interactive page.</td></tr>
+    <tr><td>07route</td><td>Prepares the small map.</td></tr>
+    <tr><td>08forecastplots</td><td>Draws the forecasting plots.</td></tr>
+    <tr><td>09feasibilitystudy</td><td>Draws the other charts and tests which assumption matters most.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Where this could be useful</h2>
+  <ul class="plain">
+    <li><b>Teaching transport economics:</b> how demand, trains, costs and fares depend on each other.</li>
+    <li><b>Talking about fares:</b> what a fare freeze costs, and who pays for it later.</li>
+    <li><b>Reading a contract:</b> why the loan and the right to hand back trains can matter more than the price.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>References</h2>
+  <ul class="plain refs">
+    <li>Andersson, E., Lukaszewicz, P. (2006). Energy consumption and related air pollution for Scandinavian electric passenger trains. Report KTH/AVE 2006:46, Stockholm. <a href="https://www.kth.se/polopoly_fs/1.179879.1600688474!/Menu/general/column-content/attachment/Energy_060925_full_pdf.pdf">kth.se</a></li>
+    <li>Dong, J., Davidson, D., Southworth, F., Reuscher, T. (2012). Analysis of automobile travel demand elasticities with respect to travel cost. The literature review covers intercity rail, with values of about 0.3 to 1.2 from models of travellers' choices. <a href="https://rosap.ntl.bts.gov/view/dot/50559">rosap.ntl.bts.gov</a></li>
+    <li>Wardman, M., Shires, J. (2003). Review of fares elasticities in Great Britain. Working Paper 573, Institute for Transport Studies, University of Leeds. Average for rail between cities: 0.9. <a href="https://eprints.whiterose.ac.uk/2059/1/ITS34_WP573_uploadable.pdf">eprints.whiterose.ac.uk</a></li>
+  </ul>
+</section>
+
+<section>
+  <p class="terminus">Lik Ren Tai, December 2026. An independent hobby project for education and learning, not affiliated with or endorsed by KTMB, Hyundai Rotem, CRRC or any source named here. Ridership data: KTMB through data.gov.my (CC BY 4.0). Map: Natural Earth. Fonts: Bricolage Grotesque and Newsreader (SIL Open Font License). 3D view: three.js (MIT).</p>
+</section>
+
+</div>
+</main>
+
+<div id="zoom" role="dialog" aria-label="Enlarged chart"><button class="close" type="button">Close</button><img alt=""></div>
+<script>
+(function () {
+  const box = document.getElementById("zoom");
+  const big = box.querySelector("img");
+  function close() { box.classList.remove("on"); big.removeAttribute("src"); }
+  document.querySelectorAll(".wide.chart a").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      big.src = a.getAttribute("href");
+      big.alt = a.querySelector("img").alt;
+      box.classList.add("on");
+    });
+  });
+  box.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
+</script>
+</body>
+</html>
