@@ -72,6 +72,8 @@ td:last-child{font-family:var(--serif);font-weight:400;font-size:15.5px;color:va
  #reset{bottom:8px;right:8px}
  table,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:0}tr{border-bottom:1px solid var(--line);padding:8px 0}
 }
+#stage.tall #map{left:8px;right:8px;top:8px;width:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 7px 6px 12px}
+#stage.tall #map p{display:block;margin:0}#stage.tall #map p span{display:block}#stage.tall #map svg{width:132px;flex:none}#stage.tall #map text{display:none}
 @media(max-width:820px){.wrap{display:flex;flex-direction:column}#panel,#stage{flex:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
@@ -284,14 +286,14 @@ $("#mapsvg").innerHTML=Object.entries(RT.land).map(([n,d])=>`<path d="${d}" fill
  `<path d="${route}" fill="none" stroke="#9aa59f" stroke-width="3" stroke-linejoin="round"/><path id="gone" d="${route}" pathLength="1" fill="none" stroke="#22302f" stroke-width="3" stroke-linejoin="round"/>`+
  STOPS.map((n,i)=>{const[x,y]=along(AT[i]);return`<circle cx="${x}" cy="${y}" r="3.1" fill="#fffefa" stroke="#22302f" stroke-width="1.6"/><text x="${x+(i==2?-7:8)}" y="${y+(i==2?13:i==5?11:3)}" ${i==2?'text-anchor="end"':""}>${n}</text>`}).join("")+
  `<g id="mini"><path d="M-15 -5v-7q0-2 2-2h17q4 0 8 4l3 3q1 2-1 2z" fill="#fffefa" stroke="#22302f" stroke-width="1.4" stroke-linejoin="round"/><path d="M-12-10.500h3M-7-10.500h3M-2-10.500h3" stroke="#22302f" stroke-width="2.200"/><path d="M5-12.500l4 3.500h-4z" fill="#22302f"/><path d="M-15-5.700h28" stroke="#bb3e03" stroke-width="2"/><circle cx="-10" cy="-3.500" r="1.900" fill="#22302f"/><circle cx="6" cy="-3.500" r="1.900" fill="#22302f"/></g>`;
-function drawMap(){const f=run.dir>0?run.p:1-run.p,[x,y]=along(f);$("#mini").setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${run.dir*(tall?1.9:1)} ${tall?1.9:1})`);
+function drawMap(){const f=run.dir>0?run.p:1-run.p,[x,y]=along(f);$("#mini").setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${run.dir*(tall?1.3:1)} ${tall?1.3:1})`);
  const g=$("#gone");g.setAttribute("stroke-dasharray",run.dir>0?`${f} 2`:`0 ${f} ${1-f} 2`);
  const near=STOPS[AT.reduce((b,a,i)=>Math.abs(a-f)<Math.abs(AT[b]-f)?i:b,0)];
  $("#where").textContent=run.p>=1?"Arrived: "+near:`${run.dir>0?"KL to JB":"JB to KL"}, near ${near.replace(" Sentral","")}`;$("#km").textContent=Math.round(run.p*369)+" of 369 km"}
 
 /* ---------- view ---------- */
-let tall=false;
-function fit(force){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;const was=tall;tall=w/h<.85;camera.updateProjectionMatrix();
+let tall=false,under=0;   // under: where the labels start below the map
+function fit(force){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;const was=tall;tall=w/h<.85;stage.classList.toggle("tall",tall);under=$("#map").offsetTop+$("#map").offsetHeight+8;camera.updateProjectionMatrix();
  if(was!==tall&&trains[0].d)apply();
  if(force||!moved||was!==tall){const v=Math.tan(camera.fov*Math.PI/360),hw=v*camera.aspect;
   if(tall){const d=Math.max(20/v*1.2,10.5/hw),c=-3;ctl.target.set(c,0,0);camera.position.set(c+d*.5,d*.87,0)}
@@ -324,7 +326,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);time+=dt;
   const sq=1+(still?0:Math.sin(time*2.2+i*1.7)*.012);t.head.scale.set(1/sq,sq,1/sq);
   t.wheels.forEach(w=>w.rotation.z-=dx/.42);
   t.flagX+=(t.flagTo-t.flagX)*(still?1:Math.min(1,dt*8));t.flag.position.set(t.flagX,0,t.N>312?0:W/2+.28);
-  const z=LANES[i];if(tall){place(t.chip,X0,1.5,z,.5,0);const w=stage.clientWidth,e=t.chip;e.style.visibility="visible";e.style.transform=`translate(${w*[.82,.5,.18][i]-e.offsetWidth/2}px,104px)`}else place(t.chip,X0-.1,1.9,z-W/2,0,1.15);
+  const z=LANES[i];if(tall){place(t.chip,X0,1.5,z,.5,0);const w=stage.clientWidth,e=t.chip;e.style.visibility="visible";e.style.transform=`translate(${w*[.82,.5,.18][i]-e.offsetWidth/2}px,${under}px)`}else place(t.chip,X0-.1,1.9,z-W/2,0,1.15);
   t.sig.position.set(X0+LEN+NOSE+.9,0,W/2+.55);t.box.rotation.set(tall?-.7:-.35,tall?Math.PI/2:.5,0,"YXZ");
   if(tall)place(t.res,X0+LEN+1.5,3,z,.5,.5);else place(t.res,X0+LEN+1.6,3.2,z,.5,1.15);
   place(t.fl,t.flagX,3.35,z+t.flag.position.z,.5,1.1)});
